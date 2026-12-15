@@ -1,0 +1,5 @@
+.vagrant/
+ssh_config
+__pycache__/
+*.pyc
+logs/
