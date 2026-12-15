@@ -68,7 +68,7 @@
 
   <!-- PC Cliente (Destino) -->
   <rect x="632" y="54" width="210" height="148" class="box-pc"/>
-  <text x="644" y="76" class="title">PC Cliente (pc-2asird)</text>
+  <text x="644" y="76" class="title">PC Cliente (PC213)</text>
   <text x="644" y="94" class="sub">Detrás de NAT (10.100.0.10)</text>
   <rect x="644" y="108" width="186" height="54" fill="#bfdbfe" stroke="#1d4ed8" rx="5"/>
   <text x="652" y="128" class="sub">ssh → 127.0.0.1:8000</text>

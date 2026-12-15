@@ -37,7 +37,7 @@
 
   <!-- PC Cliente -->
   <rect x="24" y="52" width="250" height="140" class="box-pc"/>
-  <text x="38" y="74" class="title">PC Cliente (pc-2asird)</text>
+  <text x="38" y="74" class="title">PC Cliente (PC213)</text>
   <text x="38" y="92" class="sub">IP: 10.100.0.10</text>
   <rect x="38" y="106" width="100" height="34" fill="#dbeafe" stroke="#2563eb" rx="5"/>
   <text x="48" y="127" class="sub">curl / Firefox</text>

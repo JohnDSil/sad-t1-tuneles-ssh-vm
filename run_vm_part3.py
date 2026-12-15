@@ -2,7 +2,7 @@
 import time
 from vm_capture import vssh, capture_terminal_real, capture_firefox_real
 
-P_PC = r'\e[1;32m2asird@pc-2asird\e[0m:\e[1;34m~\e[0m$ '
+P_PC = r'\e[1;32m2asird@PC213\e[0m:\e[1;34m~\e[0m$ '
 
 # ============================================================
 # PARTE 3: Reenvío dinámico (-D): proxy SOCKS5 y fuga DNS
@@ -18,7 +18,7 @@ echo
 printf "{P_PC}ss -tlnp | grep 9999\\n"
 ss -tlnp | grep 9999
 echo
-printf "{P_PC}curl -s http://10.100.0.20:8888   # IP sin proxy (pc-2asird)\\n"
+printf "{P_PC}curl -s http://10.100.0.20:8888   # IP sin proxy (PC213)\\n"
 curl -s http://10.100.0.20:8888
 echo
 printf "{P_PC}curl -s --socks5-hostname localhost:9999 http://10.100.0.20:8888   # IP con proxy (Instancia A)\\n"
@@ -27,7 +27,7 @@ echo
 printf "{P_PC}curl -s --socks5-hostname localhost:9999 https://icanhazip.com   # Salida a Internet via A\\n"
 curl -s -m 8 --socks5-hostname localhost:9999 https://icanhazip.com || echo "(sin salida externa)"
 """
-capture_terminal_real("2asird@pc-2asird: ~ (Parte 3 - Proxy SOCKS5 -D 9999)", script_31, "cap10_ej31_32_socks_ip.png")
+capture_terminal_real("2asird@PC213: ~ (Parte 3 - Proxy SOCKS5 -D 9999)", script_31, "cap10_ej31_32_socks_ip.png")
 
 capture_firefox_real("http://10.100.0.20:8888", "cap11a_ej32_firefox_sin_proxy.png", proxy_mode="none", wait_sec=5)
 capture_firefox_real("http://10.100.0.20:8888", "cap11b_ej32_firefox_con_proxy.png", proxy_mode="socks_dns_on", wait_sec=5)
@@ -43,7 +43,7 @@ echo
 printf "{P_PC}curl -sS --socks5 127.0.0.1:9999 http://ip-172-31-16-20.ec2.internal   # Sin Proxy DNS (falla)\\n"
 curl -sS --socks5 127.0.0.1:9999 http://ip-172-31-16-20.ec2.internal 2>&1 || true
 """
-capture_terminal_real("2asird@pc-2asird: ~ (Parte 3 - Ejercicio 3.3 VPC y DNS interno)", script_33, "cap12_ej33_vpc_dns_interno.png")
+capture_terminal_real("2asird@PC213: ~ (Parte 3 - Ejercicio 3.3 VPC y DNS interno)", script_33, "cap12_ej33_vpc_dns_interno.png")
 capture_firefox_real("http://ip-172-31-16-20.ec2.internal", "cap13_ej33_firefox_instancia_b.png", proxy_mode="socks_dns_on", wait_sec=5)
 
 # 3.4: Prueba REAL de fuga DNS con tcpdump port 53
@@ -67,7 +67,7 @@ wait $TPID || true
 head -n 14 /tmp/dns_off.txt
 tail -n 3 /tmp/dns_off.txt
 """
-capture_terminal_real("2asird@pc-2asird: ~ (Parte 3 - Ejercicio 3.4 Fuga DNS con tcpdump)", script_34, "cap14_ej34_fuga_dns_tcpdump.png")
+capture_terminal_real("2asird@PC213: ~ (Parte 3 - Ejercicio 3.4 Fuga DNS con tcpdump)", script_34, "cap14_ej34_fuga_dns_tcpdump.png")
 
 # Cerrar túnel -D 9999 y capturar error REAL en Firefox
 vssh("pc", "sudo -u 2asird pkill -u 2asird -x ssh || true")

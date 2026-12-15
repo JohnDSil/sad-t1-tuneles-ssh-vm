@@ -24,7 +24,7 @@ El entorno se ha desplegado sobre **4 máquinas virtuales reales Debian 12 Bookw
 
 | VM VirtualBox | Hostname | Usuario | Red pública (`t1_internet`) | Red VPC privada (`t1_vpc`) | Cortafuegos (`iptables` ≈ SG) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`t1-pc-2asird`** | `pc-2asird` | `2asird` | `10.100.0.10/24` | *Sin interfaz en VPC* | Cliente OpenSSH, Firefox ESR, `nmap`, `tcpdump` |
+| **`t1-PC213`** | `PC213` | `2asird` | `10.100.0.10/24` | *Sin interfaz en VPC* | Cliente OpenSSH, Firefox ESR, `nmap`, `tcpdump` |
 | **`t1-compi-pc`** | `compi-pc` | `compi` | `10.100.0.20/24` | *Sin interfaz en VPC* | Pruebas externas y servidor IP `:8888` |
 | **`t1-instancia-a`** | `ssh-tunel-2asird` | `ubuntu` | `10.100.0.50/24` (`eth1`) | `172.31.16.10/24` (`eth2`) | `sg-bastion` en `eth1`: solo TCP 22 desde `10.100.0.10` |
 | **`t1-instancia-b`** | `ip-172-31-16-20` | `ubuntu` | *Sin IP pública* | `172.31.16.20/24` (`eth1`)<br>`ip-172-31-16-20.ec2.internal` | `sg-interno` en `eth1`: solo TCP 80 desde `172.31.16.10` |
@@ -75,7 +75,7 @@ sudo ss -tlnp | grep :80     # 127.0.0.1:80
 curl -s localhost            # Funciona desde la propia instancia
 ```
 
-Además, `sg-bastion` (`iptables` en `eth1`) aplica `DROP` por defecto permitiendo únicamente TCP 22 desde `10.100.0.10`. Por esta **doble barrera**, `curl -m 5 http://10.100.0.50` desde `pc-2asird` falla por *timeout*:
+Además, `sg-bastion` (`iptables` en `eth1`) aplica `DROP` por defecto permitiendo únicamente TCP 22 desde `10.100.0.10`. Por esta **doble barrera**, `curl -m 5 http://10.100.0.50` desde `PC213` falla por *timeout*:
 
 ![Captura 02 - Nginx loopback y Comprobación 0](./capturas/cap02_comprobacion0_loopback.png)
 
@@ -86,10 +86,10 @@ Además, `sg-bastion` (`iptables` en `eth1`) aplica `DROP` por defecto permitien
 ### 3.1 Ejercicio 1.1 — Acceder a un servicio ligado a `localhost` de la instancia (`CE f`)
 
 ```bash
-# Terminal 1 (pc-2asird)
+# Terminal 1 (PC213)
 ssh -N -L 8080:localhost:80 aws
 
-# Terminal 2 (pc-2asird)
+# Terminal 2 (PC213)
 curl http://localhost:8080
 ss -tlnp | grep 8080
 ```
@@ -108,7 +108,7 @@ ss -tlnp | grep 8080
 ### 3.2 Ejercicio 1.2 — Bind address `0.0.0.0` y exposición a la red local
 
 ```bash
-# En pc-2asird
+# En PC213
 ssh -N -L 0.0.0.0:8080:localhost:80 aws
 ss -tlnp | grep 8080
 
@@ -127,7 +127,7 @@ curl http://10.100.0.10:8080
 La Instancia B (`172.31.16.20`) solo pertenece a la red privada `t1_vpc` y su cortafuegos `sg-interno` permite exclusivamente TCP 80 desde `172.31.16.10` (Instancia A), sin regla para TCP 22:
 
 ```bash
-# Desde pc-2asird
+# Desde PC213
 ssh -N -L 8081:172.31.16.20:80 aws
 curl http://localhost:8081
 
@@ -150,7 +150,7 @@ ssh -J aws -i ~/.ssh/labsuser.pem ubuntu@172.31.16.20 'sudo tail -n 3 /var/log/n
 ### 4.1 Ejercicio 2.1 — Publicar un servicio local en la instancia
 
 ```bash
-# En pc-2asird
+# En PC213
 mkdir -p ~/web_local && cd ~/web_local
 echo "<h1>Servidor en el PC de 2asird</h1>" > index.html
 python3 -m http.server 8000 --bind 127.0.0.1 &
@@ -164,7 +164,7 @@ curl http://localhost:9000
 ![Captura 07 - Reenvío remoto en loopback](./capturas/cap07_ej21_reenvio_remoto.png)
 
 > **Respuestas razonadas (Preguntas 8–9):**
-> - **P8:** El puerto `9000` escucha en la **Instancia A (servidor SSH)**. En `-R 9000:localhost:8000`, `localhost` se resuelve **desde el cliente SSH (`pc-2asird`)**.
+> - **P8:** El puerto `9000` escucha en la **Instancia A (servidor SSH)**. En `-R 9000:localhost:8000`, `localhost` se resuelve **desde el cliente SSH (`PC213`)**.
 > - **P9:** Porque la sesión TCP (puerto 22) es **iniciada de forma saliente desde el PC hacia A** (permitida por el NAT); el tráfico de retorno hacia `:8000` viaja cifrado por esa misma sesión.
 
 ### 4.2 Ejercicio 2.2 — Exposición externa controlada (`GatewayPorts`) (`CE h`, `CE c`)
@@ -223,7 +223,7 @@ Sin crear ningún `-L` específico, el proxy `-D 9999` permite acceder a `http:/
 
 ### 5.3 Ejercicio 3.4 — Comprobación real de fuga DNS con `tcpdump` y cierre del túnel (`CE c`)
 
-Con `sudo tcpdump -ni any port 53` en `pc-2asird` al visitar `wikipedia.org` y `debian.org`:
+Con `sudo tcpdump -ni any port 53` en `PC213` al visitar `wikipedia.org` y `debian.org`:
 - **Proxy DNS ON (`--socks5-hostname`):** **0 paquetes capturados** en puerto 53 (resolución cifrada por el túnel).
 - **Proxy DNS OFF (`--socks5`):** aparecen en claro `A? wikipedia.org.`, `AAAA? wikipedia.org.`, `A? debian.org.` y `AAAA? debian.org.` (**fuga DNS**).
 

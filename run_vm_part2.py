@@ -2,14 +2,14 @@
 import time
 from vm_capture import vssh, capture_terminal_real, capture_firefox_real
 
-P_PC = r'\e[1;32m2asird@pc-2asird\e[0m:\e[1;34m~\e[0m$ '
+P_PC = r'\e[1;32m2asird@PC213\e[0m:\e[1;34m~\e[0m$ '
 P_A  = r'\e[1;32mubuntu@ssh-tunel-2asird\e[0m:\e[1;34m~\e[0m$ '
 P_C  = r'\e[1;32mcompi@compi-pc\e[0m:\e[1;34m~\e[0m$ '
 
 # ============================================================
 # PARTE 2: Reenvío remoto (-R) y GatewayPorts
 # ============================================================
-# Ejercicio 2.1: Servidor web local en pc-2asird + -R 9000:localhost:8000
+# Ejercicio 2.1: Servidor web local en PC213 + -R 9000:localhost:8000
 vssh("pc", """sudo -u 2asird bash -c '
   mkdir -p ~/web_local
   echo "<h1>Servidor en el PC de 2asird</h1>" > ~/web_local/index.html
@@ -35,7 +35,7 @@ echo
 printf "{P_A}curl http://localhost:9000\\n"
 ssh aws 'curl -s http://localhost:9000'
 """
-capture_terminal_real("2asird@pc-2asird: ~ (Parte 2 - Ejercicio 2.1 Reenvio remoto -R)", script_21, "cap07_ej21_reenvio_remoto.png")
+capture_terminal_real("2asird@PC213: ~ (Parte 2 - Ejercicio 2.1 Reenvio remoto -R)", script_21, "cap07_ej21_reenvio_remoto.png")
 
 # Cerrar túnel 2.1
 vssh("pc", "sudo -u 2asird pkill -u 2asird -x ssh || true")
@@ -70,7 +70,7 @@ echo
 printf "{P_C}curl http://10.100.0.50:9000\\n"
 echo '{compi_9000}'
 """
-capture_terminal_real("2asird@pc-2asird: ~ (Parte 2 - Ejercicio 2.2 GatewayPorts)", script_22, "cap08_ej22_gatewayports_terminal.png")
+capture_terminal_real("2asird@PC213: ~ (Parte 2 - Ejercicio 2.2 GatewayPorts)", script_22, "cap08_ej22_gatewayports_terminal.png")
 
 # Captura REAL de Firefox accediendo a http://10.100.0.50:9000
 capture_firefox_real("http://10.100.0.50:9000", "cap09_ej22_gatewayports_navegador.png", proxy_mode="none", wait_sec=5)

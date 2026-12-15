@@ -4,7 +4,7 @@ import time
 from vm_capture import vssh, capture_terminal_real, capture_firefox_real, CAPS
 
 # Helper ANSI colors for authentic Debian bash prompt
-P_PC = r'\e[1;32m2asird@pc-2asird\e[0m:\e[1;34m~\e[0m$ '
+P_PC = r'\e[1;32m2asird@PC213\e[0m:\e[1;34m~\e[0m$ '
 P_A  = r'\e[1;32mubuntu@ssh-tunel-2asird\e[0m:\e[1;34m~\e[0m$ '
 P_B  = r'\e[1;32mubuntu@ip-172-31-16-20\e[0m:\e[1;34m~\e[0m$ '
 P_C  = r'\e[1;32mcompi@compi-pc\e[0m:\e[1;34m~\e[0m$ '
@@ -36,14 +36,22 @@ echo
 printf "{P_PC}ssh-keygen -lF 10.100.0.50\\n"
 ssh-keygen -lF 10.100.0.50
 """
-capture_terminal_real("2asird@pc-2asird: ~ (Parte 0 - Verificacion TOFU)", script_01, "cap01_tofu_huellas.png")
+capture_terminal_real("2asird@PC213: ~ (Parte 0 - Verificacion TOFU)", script_01, "cap01_tofu_huellas.png")
 
 # 0.2 Configurar nginx en loopback en instancia_a y hacer Comprobación 0
 vssh("instancia_a", """sudo bash -c '
   echo "<h1>Servicio interno de $(hostname)</h1>" > /var/www/html/index.html
-  sed -i "s/listen 80 default_server;/listen 127.0.0.1:80 default_server;/" /etc/nginx/sites-available/default
-  sed -i "s/listen \\[::\\]:80 default_server;/# listen [::]:80 default_server;/" /etc/nginx/sites-available/default
-  nginx -t && systemctl reload nginx
+  cat <<NGX > /etc/nginx/sites-available/default
+server {
+    listen 127.0.0.1:80 default_server;
+    # listen [::]:80 default_server;
+    root /var/www/html;
+    index index.html;
+    server_name _;
+    location / { try_files \$uri \$uri/ =404; }
+}
+NGX
+  nginx -t && systemctl restart nginx
 '""", check=True)
 
 script_02 = f"""#!/usr/bin/env bash
@@ -59,7 +67,7 @@ echo
 printf "{P_PC}curl -m 5 http://10.100.0.50\\n"
 curl -m 5 http://10.100.0.50 2>&1 || true
 """
-capture_terminal_real("2asird@pc-2asird: ~ (Parte 0 - Nginx loopback y Comprobacion 0)", script_02, "cap02_comprobacion0_loopback.png")
+capture_terminal_real("2asird@PC213: ~ (Parte 0 - Nginx loopback y Comprobacion 0)", script_02, "cap02_comprobacion0_loopback.png")
 
 # ============================================================
 # PARTE 1: Reenvío local (-L)
@@ -78,7 +86,7 @@ echo
 printf "{P_PC}ss -tlnp | grep 8080\\n"
 ss -tlnp | grep 8080
 """
-capture_terminal_real("2asird@pc-2asird: ~ (Parte 1 - Ejercicio 1.1 Tunel -L)", script_11, "cap03_ej11_tunel_local_terminal.png")
+capture_terminal_real("2asird@PC213: ~ (Parte 1 - Ejercicio 1.1 Tunel -L)", script_11, "cap03_ej11_tunel_local_terminal.png")
 capture_firefox_real("http://localhost:8080", "cap04_ej11_tunel_local_navegador.png", proxy_mode="none", wait_sec=5)
 
 # Cerrar túnel 1.1 y abrir 1.2 (0.0.0.0:8080)
@@ -96,7 +104,7 @@ echo
 printf "{P_C}curl http://10.100.0.10:8080\\n"
 echo '{compi_12}'
 """
-capture_terminal_real("2asird@pc-2asird: ~ (Parte 1 - Ejercicio 1.2 Bind 0.0.0.0:8080)", script_12, "cap05_ej12_bind_0000.png")
+capture_terminal_real("2asird@PC213: ~ (Parte 1 - Ejercicio 1.2 Bind 0.0.0.0:8080)", script_12, "cap05_ej12_bind_0000.png")
 vssh("pc", "sudo -u 2asird pkill -u 2asird -x ssh || true")
 
 # Ejercicio 1.3: Acceso a Instancia B (172.31.16.20) + ProxyJump + access.log
@@ -132,7 +140,7 @@ cat <<'EOF'
 {sg_b_after}
 EOF
 """
-capture_terminal_real("2asird@pc-2asird: ~ (Parte 1 - Ejercicio 1.3 Instancia B y ProxyJump)", script_13, "cap06_ej13_instancia_b_proxyjump.png")
+capture_terminal_real("2asird@PC213: ~ (Parte 1 - Ejercicio 1.3 Instancia B y ProxyJump)", script_13, "cap06_ej13_instancia_b_proxyjump.png")
 vssh("pc", "sudo -u 2asird pkill -u 2asird -x ssh || true")
 
 print("VM PARTE 0 Y 1 COMPLETADAS OK")

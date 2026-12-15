@@ -250,7 +250,7 @@ html_doc = f"""<!DOCTYPE html>
     <table class="meta-table">
       <tr><th>Alumno / Usuario</th><td><code>2asird</code></td></tr>
       <tr><th>Fecha de realización</th><td>15 de diciembre de 2026</td></tr>
-      <tr><th>Entorno virtualizado</th><td>4 máquinas virtuales reales en <b>VirtualBox</b> (Debian 12 Bookworm desplegadas con Vagrant): PC cliente con escritorio X11/Openbox, <code>xfce4-terminal</code> y <b>Mozilla Firefox ESR</b> (<code>t1-pc-2asird</code>), equipo compañero (<code>t1-compi-pc</code>), Instancia A bastión (<code>t1-instancia-a</code>) e Instancia B privada (<code>t1-instancia-b</code>) en red interna VPC aislada.</td></tr>
+      <tr><th>Entorno virtualizado</th><td>4 máquinas virtuales reales en <b>VirtualBox</b> (Debian 12 Bookworm desplegadas con Vagrant): PC cliente con escritorio X11/Openbox, <code>xfce4-terminal</code> y <b>Mozilla Firefox ESR</b> (<code>t1-PC213</code>), equipo compañero (<code>t1-compi-pc</code>), Instancia A bastión (<code>t1-instancia-a</code>) e Instancia B privada (<code>t1-instancia-b</code>) en red interna VPC aislada.</td></tr>
       <tr><th>Criterios evaluados</th><td>
         <span class="ce-pill ce-c">CE c</span> Anatomía de ataques y contramedidas &nbsp;
         <span class="ce-pill ce-f">CE f</span> Cifrado, firmas y túneles SSH &nbsp;
@@ -268,7 +268,7 @@ html_doc = f"""<!DOCTYPE html>
         <th>Cortafuegos (<code>iptables</code> ≈ SG)</th>
       </tr>
       <tr>
-        <td><b>t1-pc-2asird</b> (<code>pc-2asird</code>)</td>
+        <td><b>t1-PC213</b> (<code>PC213</code>)</td>
         <td>Debian 12 · <code>2asird</code></td>
         <td><code>10.100.0.10/24</code></td>
         <td><i>Sin interfaz en VPC</i></td>
@@ -320,26 +320,26 @@ html_doc = f"""<!DOCTYPE html>
 <h2>1. Parte 0 — Preparación del entorno, TOFU y servicio interno <span class="ce-pill ce-f">CE f</span><span class="ce-pill ce-h">CE h</span></h2>
 
 <h3>1.1 Clave privada, <code>~/.ssh/config</code> y verificación TOFU (3.2 y 3.3)</h3>
-<p>En la máquina virtual cliente <code>pc-2asird</code> se almacena la clave privada <code>~/.ssh/labsuser.pem</code> con permisos estrictos <code>400</code> y se configura <code>~/.ssh/config</code> con el alias <code>aws</code> hacia la Instancia A (<code>10.100.0.50</code>) y <code>ServerAliveInterval 30</code>.</p>
+<p>En la máquina virtual cliente <code>PC213</code> se almacena la clave privada <code>~/.ssh/labsuser.pem</code> con permisos estrictos <code>400</code> y se configura <code>~/.ssh/config</code> con el alias <code>aws</code> hacia la Instancia A (<code>10.100.0.50</code>) y <code>ServerAliveInterval 30</code>.</p>
 <p>Para aplicar correctamente el modelo <b>TOFU (Trust On First Use)</b> sin aceptar claves a ciegas, se contrasta la huella pública ED25519 del registro del sistema de la Instancia A (<code>SHA256:XtJK3JpGL/kLDY2wa12y0MmHizSm70/cW9zFmRNCZ5U</code>) con la huella registrada en <code>~/.ssh/known_hosts</code> mediante <code>ssh-keygen -lF 10.100.0.50</code>. Ambas coinciden exactamente, garantizando la autenticidad del servidor.</p>
 {img("cap01_tofu_huellas.png", "Captura 01 (CE f) — Captura real en VM Debian: comparación TOFU de huellas ED25519, permisos 400 de labsuser.pem y ~/.ssh/config.")}
 
 <h3>1.2 Servicio interno <code>nginx</code> en loopback y Comprobación 0 (3.4)</h3>
-<p>En la Instancia A se restringe <code>nginx</code> a <code>127.0.0.1:80</code> y se aplica <code>sg-bastion</code> en la interfaz pública <code>eth1</code> (política de descarte <code>DROP</code>, permitiendo únicamente TCP 22 desde <code>10.100.0.10</code>). Por esta <b>doble barrera</b>, <code>curl -s localhost</code> funciona dentro de la instancia, mientras que <code>curl -m 5 http://10.100.0.50</code> desde <code>pc-2asird</code> agota el tiempo de espera.</p>
+<p>En la Instancia A se restringe <code>nginx</code> a <code>127.0.0.1:80</code> y se aplica <code>sg-bastion</code> en la interfaz pública <code>eth1</code> (política de descarte <code>DROP</code>, permitiendo únicamente TCP 22 desde <code>10.100.0.10</code>). Por esta <b>doble barrera</b>, <code>curl -s localhost</code> funciona dentro de la instancia, mientras que <code>curl -m 5 http://10.100.0.50</code> desde <code>PC213</code> agota el tiempo de espera.</p>
 {img("cap02_comprobacion0_loopback.png", "Captura 02 (CE h) — Nginx en 127.0.0.1:80, reglas sg-bastion en eth1 y fallo esperado en Comprobación 0.")}
 
 <!-- ==================== PARTE 1 ==================== -->
 <h2 class="pb">2. Parte 1 — Reenvío local (<code>-L</code>) <span class="ce-pill ce-f">CE f</span><span class="ce-pill ce-h">CE h</span></h2>
 
 <h3>2.1 Ejercicio 1.1 — Acceder a un servicio ligado a <code>localhost</code> de la instancia</h3>
-<p>Al ejecutar <code>ssh -N -L 8080:localhost:80 aws</code>, el cliente SSH abre <code>127.0.0.1:8080</code> en <code>pc-2asird</code> y encapsula las peticiones HTTP dentro de la sesión cifrada TCP 22 hasta <code>sshd</code> en la Instancia A, que abre la conexión hacia su <code>127.0.0.1:80</code>.</p>
+<p>Al ejecutar <code>ssh -N -L 8080:localhost:80 aws</code>, el cliente SSH abre <code>127.0.0.1:8080</code> en <code>PC213</code> y encapsula las peticiones HTTP dentro de la sesión cifrada TCP 22 hasta <code>sshd</code> en la Instancia A, que abre la conexión hacia su <code>127.0.0.1:80</code>.</p>
 
 <div class="diagram-box">{read_svg("diag_11_local.svg")}</div>
 {img("cap03_ej11_tunel_local_terminal.png", "Captura 03 (CE f) — Túnel local -L 8080:localhost:80 activo, respuesta de curl y socket 127.0.0.1:8080 en ss -tlnp.")}
 {img("cap04_ej11_tunel_local_navegador.png", "Captura 04 (CE f) — Mozilla Firefox ESR en la VM Debian accediendo a http://localhost:8080.")}
 
 <div class="qa-box">
-  <p><strong>Pregunta 1:</strong> El puerto <code>8080</code> escucha en el <b>PC cliente</b> (<code>pc-2asird</code>, en <code>127.0.0.1:8080</code>). Quien abre la conexión TCP hacia el puerto <code>80</code> de <code>nginx</code> es el servidor <b><code>sshd</code> en la Instancia A</b>.</p>
+  <p><strong>Pregunta 1:</strong> El puerto <code>8080</code> escucha en el <b>PC cliente</b> (<code>PC213</code>, en <code>127.0.0.1:8080</code>). Quien abre la conexión TCP hacia el puerto <code>80</code> de <code>nginx</code> es el servidor <b><code>sshd</code> en la Instancia A</b>.</p>
   <p><strong>Pregunta 2:</strong> Funciona porque el tráfico entra por el <b>puerto TCP 22 encapsulado y cifrado en SSH</b>; el Security Group (<code>sg-bastion</code>) únicamente ve una conexión SSH autorizada en el puerto 22.</p>
   <p><strong>Pregunta 3:</strong> En <code>-L 8080:localhost:80</code>, <code>localhost</code> se resuelve <b>desde el servidor SSH (Instancia A)</b>, refiriéndose a la interfaz loopback de la propia instancia.</p>
 </div>
@@ -368,11 +368,11 @@ html_doc = f"""<!DOCTYPE html>
 <h2 class="pb">3. Parte 2 — Reenvío remoto (<code>-R</code>) y <code>GatewayPorts</code> <span class="ce-pill ce-f">CE f</span><span class="ce-pill ce-h">CE h</span><span class="ce-pill ce-c">CE c</span></h2>
 
 <h3>3.1 Ejercicio 2.1 — Publicar un servicio local en la instancia</h3>
-<p>Se levanta en <code>pc-2asird</code> un servidor HTTP Python en <code>127.0.0.1:8000</code> y se lanza <code>ssh -N -R 9000:localhost:8000 aws</code>. Por defecto, <code>sshd</code> enlaza el puerto <code>9000</code> únicamente a loopback (<code>127.0.0.1:9000</code> y <code>[::1]:9000</code>) en la Instancia A.</p>
+<p>Se levanta en <code>PC213</code> un servidor HTTP Python en <code>127.0.0.1:8000</code> y se lanza <code>ssh -N -R 9000:localhost:8000 aws</code>. Por defecto, <code>sshd</code> enlaza el puerto <code>9000</code> únicamente a loopback (<code>127.0.0.1:9000</code> y <code>[::1]:9000</code>) en la Instancia A.</p>
 {img("cap07_ej21_reenvio_remoto.png", "Captura 07 (CE f / h) — Servidor Python en 127.0.0.1:8000 y túnel inverso -R escuchando en 127.0.0.1:9000 en la Instancia A.")}
 
 <div class="qa-box">
-  <p><strong>Pregunta 8:</strong> El puerto <code>9000</code> escucha en la <b>Instancia A (servidor SSH)</b>. En <code>-R 9000:localhost:8000</code>, <code>localhost</code> se resuelve <b>desde el cliente SSH (<code>pc-2asird</code>)</b>.</p>
+  <p><strong>Pregunta 8:</strong> El puerto <code>9000</code> escucha en la <b>Instancia A (servidor SSH)</b>. En <code>-R 9000:localhost:8000</code>, <code>localhost</code> se resuelve <b>desde el cliente SSH (<code>PC213</code>)</b>.</p>
   <p><strong>Pregunta 9:</strong> Porque la sesión TCP (puerto 22) es <b>iniciada de forma saliente desde el PC cliente hacia la Instancia A</b> (permitida por el NAT); el tráfico entrante hacia el puerto 8000 retorna cifrado por esa misma conexión ya establecida.</p>
 </div>
 
@@ -401,12 +401,12 @@ html_doc = f"""<!DOCTYPE html>
 {img_pair("cap11a_ej32_firefox_sin_proxy.png", "Captura 11a (CE c) — Firefox ESR SIN proxy (IP 10.100.0.10).", "cap11b_ej32_firefox_con_proxy.png", "Captura 11b (CE c) — Firefox ESR CON proxy SOCKS5 (IP 10.100.0.50).")}
 
 <h3>4.2 Ejercicio 3.3 — Acceso a la red privada del VPC (IP y DNS interno)</h3>
-<p>Con el proxy <code>-D 9999</code> activo y sin ningún túnel <code>-L</code> específico, se accede a la Instancia B tanto por su IP privada (<code>172.31.16.20</code>) como por su nombre DNS interno (<code>ip-172-31-16-20.ec2.internal</code>). Al desactivar el Proxy DNS (<code>--socks5</code>), la resolución falla porque <code>pc-2asird</code> desconoce la zona interna del VPC.</p>
+<p>Con el proxy <code>-D 9999</code> activo y sin ningún túnel <code>-L</code> específico, se accede a la Instancia B tanto por su IP privada (<code>172.31.16.20</code>) como por su nombre DNS interno (<code>ip-172-31-16-20.ec2.internal</code>). Al desactivar el Proxy DNS (<code>--socks5</code>), la resolución falla porque <code>PC213</code> desconoce la zona interna del VPC.</p>
 {img("cap12_ej33_vpc_dns_interno.png", "Captura 12 (CE f) — Acceso a Instancia B por IP y DNS interno con Proxy DNS activado vs fallo al desactivarlo.")}
 {img("cap13_ej33_firefox_instancia_b.png", "Captura 13 (CE f) — Mozilla Firefox ESR cargando http://ip-172-31-16-20.ec2.internal a través del proxy SOCKS5.")}
 
 <h3 class="pb">4.3 Ejercicio 3.4 — Comprobación real de fuga de DNS con <code>tcpdump</code> y cierre del túnel <span class="ce-pill ce-c">CE c</span></h3>
-<p>Se captura tráfico real en <code>pc-2asird</code> con <code>sudo tcpdump -ni any port 53</code> al visitar <code>wikipedia.org</code> y <code>debian.org</code>:</p>
+<p>Se captura tráfico real en <code>PC213</code> con <code>sudo tcpdump -ni any port 53</code> al visitar <code>wikipedia.org</code> y <code>debian.org</code>:</p>
 <ul>
   <li><b>Con Proxy DNS activado (<code>--socks5-hostname</code>):</b> <b>0 paquetes capturados</b> en el puerto 53; la resolución viaja cifrada por el túnel SSH hasta la Instancia A.</li>
   <li><b>Con Proxy DNS desactivado (<code>--socks5</code>):</b> se capturan en claro las consultas <code>A? wikipedia.org.</code>, <code>AAAA? wikipedia.org.</code>, <code>A? debian.org.</code> y <code>AAAA? debian.org.</code> saliendo por <code>eth0</code> hacia el DNS local (<b>fuga DNS</b>).</li>
@@ -467,7 +467,7 @@ GatewayPorts clientspecified</pre>
 <h2>6. Ficheros de configuración y Limpieza obligatoria <span class="ce-pill ce-h">CE h</span></h2>
 
 <h3>6.1 Ficheros usados (<code>~/.ssh/config</code> y drop-ins de <code>sshd</code>)</h3>
-<pre># ~/.ssh/config (en pc-2asird, permisos 600)
+<pre># ~/.ssh/config (en PC213, permisos 600)
 Host aws
     HostName 10.100.0.50
     User ubuntu

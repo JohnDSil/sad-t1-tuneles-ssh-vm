@@ -2,7 +2,7 @@
 import time
 from vm_capture import vssh, capture_terminal_real
 
-P_PC = r'\e[1;32m2asird@pc-2asird\e[0m:\e[1;34m~\e[0m$ '
+P_PC = r'\e[1;32m2asird@PC213\e[0m:\e[1;34m~\e[0m$ '
 P_A  = r'\e[1;32mubuntu@ssh-tunel-2asird\e[0m:\e[1;34m~\e[0m$ '
 P_B  = r'\e[1;32mubuntu@ip-172-31-16-20\e[0m:\e[1;34m~\e[0m$ '
 P_C  = r'\e[1;32mcompi@compi-pc\e[0m:\e[1;34m~\e[0m$ '
@@ -24,7 +24,7 @@ echo
 printf "{P_PC}ssh -v -N -R 9009:localhost:8000 aws 2>&1 | grep -Ei 'remote forward|Authenticated'\\n"
 timeout 3 ssh -v -N -R 9009:localhost:8000 aws 2>&1 | grep -Ei 'remote forward|Authenticated' || true
 """
-capture_terminal_real("2asird@pc-2asird: ~ (Parte 4 - Ejercicio 4.1 Registros y -v)", script_41, "cap15_ej41_registros_verbose.png")
+capture_terminal_real("2asird@PC213: ~ (Parte 4 - Ejercicio 4.1 Registros y -v)", script_41, "cap15_ej41_registros_verbose.png")
 
 # 4.2: Endurecimiento sshd (70-tuneles.conf) y las 3 pruebas
 vssh("pc", "sudo -u 2asird pkill -u 2asird -x ssh || true")
@@ -59,7 +59,7 @@ echo
 printf "{P_C}curl http://10.100.0.50:9000   # con -R 0.0.0.0:9000:localhost:8000 activo\\n"
 echo '{compi_r_ok}'
 """
-capture_terminal_real("2asird@pc-2asird: ~ (Parte 4 - Ejercicio 4.2 Endurecimiento sshd)", script_42, "cap16_ej42_endurecimiento_sshd.png")
+capture_terminal_real("2asird@PC213: ~ (Parte 4 - Ejercicio 4.2 Endurecimiento sshd)", script_42, "cap16_ej42_endurecimiento_sshd.png")
 
 # Eliminar 70-tuneles.conf y reiniciar ssh, mantener túnel 2.2 para 4.3
 vssh("instancia_a", "sudo rm -f /etc/ssh/sshd_config.d/70-tuneles.conf && sudo sshd -t && sudo systemctl restart ssh", check=True)
@@ -72,13 +72,13 @@ script_43 = f"""#!/usr/bin/env bash
 printf "{P_A}sudo ss -tulpn\\n"
 ssh aws "sudo ss -tulpn"
 echo
-printf "{P_A}sshd -V 2>&1 | head -n 1; ssh -V 2>&1\\n"
-ssh aws "sshd -V 2>&1 | head -n 1; ssh -V 2>&1"
+printf "{P_A}sudo sshd -V 2>&1; ssh -V 2>&1\\n"
+ssh aws "sudo /usr/sbin/sshd -V 2>&1; ssh -V 2>&1"
 echo
 printf "{P_PC}nmap -Pn -p 22,80,9000 10.100.0.50\\n"
 nmap -Pn -p 22,80,9000 10.100.0.50
 """
-capture_terminal_real("2asird@pc-2asird: ~ (Parte 4 - Ejercicio 4.3 Inventario ss vs nmap)", script_43, "cap17_ej43_inventario_ss_nmap.png")
+capture_terminal_real("2asird@PC213: ~ (Parte 4 - Ejercicio 4.3 Inventario ss vs nmap)", script_43, "cap17_ej43_inventario_ss_nmap.png")
 
 # Apartado 12: Limpieza obligatoria
 vssh("pc", "sudo -u 2asird bash -c 'pkill -u 2asird -x ssh || true; pkill -u 2asird -x python3 || true'")
@@ -103,6 +103,6 @@ echo
 printf "{P_PC}nmap -Pn -p 22,80,9000 10.100.0.50  # Verificacion tras limpieza\\n"
 nmap -Pn -p 22,80,9000 10.100.0.50
 """
-capture_terminal_real("2asird@pc-2asird: ~ (Apartado 12 - Limpieza obligatoria)", script_18, "cap18_limpieza_final.png")
+capture_terminal_real("2asird@PC213: ~ (Apartado 12 - Limpieza obligatoria)", script_18, "cap18_limpieza_final.png")
 
 print("VM PARTE 4 Y LIMPIEZA COMPLETADAS OK")
